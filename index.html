@@ -175,6 +175,33 @@ dialog::backdrop{animation:dim .25s}@keyframes dim{from{opacity:0}}
 @media (max-width:860px){.fund{min-width:0}.cols{grid-template-columns:210px 1fr}.show canvas{width:180px}.t3{grid-template-columns:1fr;overflow-y:auto}.t3>div{overflow:visible}.dock{gap:8px}.big{min-width:0;padding:0 16px}}
 @media (max-width:560px){.hud{flex-wrap:wrap}.fund{order:3;width:100%}.cols{grid-template-columns:1fr;overflow-y:auto}.grid{overflow:visible}.tray .btns{flex-direction:column}.tray .big{min-height:48px}}
 @media (prefers-reduced-motion:reduce){dialog[open]{animation:none}.bar i{transition:none}}
+@media (max-width:860px){.t3{display:block}.t3>div{margin:0 0 22px}.tt{flex-wrap:wrap}}
+@media (max-width:560px){
+.hud{flex-wrap:nowrap;padding-left:10px;padding-right:10px}.fund{order:0}#meBox .fund{width:auto;min-width:0;max-width:calc(100vw - 20px)}.left{min-width:0}#teachBtn{flex:none}
+.chip{font-size:15px;padding:0 10px;gap:5px;min-height:60px}.chip em{display:none}
+.rnd{width:74px;height:74px;font-size:14px}.dock{right:10px}#fan{bottom:86px}
+#bar{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 88px);max-width:calc(100vw - 20px)}#bar.talk .say{max-width:calc(100vw - 210px);margin:0 12px 0 8px}#bar strong{font-size:18px}#bar small{font-size:14px;white-space:normal;display:block;line-height:1.35}#barGo{padding:0 22px;font-size:20px;flex:none}
+#appl{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 178px);width:calc(100vw - 20px);grid-template-columns:1fr 1fr;gap:8px}#appl button{padding:6px 8px 6px 10px;border-left-width:8px;font-size:16px;min-height:62px}#appl small{display:none}
+#friend:not([hidden]){display:grid;grid-template-columns:1fr 1fr;width:calc(100vw - 20px);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 88px)}#friend button{padding:0 6px;font-size:16px}
+#peek{top:84px;width:min(300px,calc(100vw - 20px))}#buddy{top:84px;font-size:15px}
+#toast{white-space:normal;width:max-content;max-width:calc(100vw - 24px);font-size:17px;padding:12px 16px}
+.gift{font-size:19px;padding:10px 18px;gap:8px;max-width:calc(100vw - 20px)}.gift b{font-size:32px}.gift .star{width:32px;height:32px}
+.banner{width:calc(100vw - 20px)}.banner span{font-size:11vw;-webkit-text-stroke-width:9px}.banner p{white-space:normal;font-size:17px}
+#appv{padding:0 14px}#appv p{font-size:17px}
+dialog{max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:20px}.head{padding:12px 14px 10px 16px;gap:8px}.head h2,#cam .head h2{font-size:20px}.head .plain{padding:0 14px;font-size:16px;flex:none}
+.wide{width:calc(100vw - 16px);height:calc(100dvh - 16px)}.cols{display:flex;flex-direction:column;gap:12px;padding:0 14px 16px;overflow-y:auto}.cols>*{flex:none}.show{padding:10px}.show canvas{width:130px;height:130px}.show strong{font-size:18px}.grid{grid-template-columns:repeat(3,1fr);gap:8px;overflow:visible;flex:none}.card{min-width:0;font-size:14px}.card canvas{max-width:100%}.tabs button{padding:0 12px;flex:1}
+.small{width:calc(100vw - 16px);padding:18px 16px 20px;overflow-y:auto}.foot{flex-wrap:wrap}.foot>*{flex:1 1 auto}.jobs{grid-template-columns:1fr}.book{grid-template-columns:repeat(3,1fr)}
+#cam{width:calc(100vw - 16px)}#camBox{margin:0 12px;height:min(330px,46vh)}#camM{margin:10px 14px 14px;font-size:18px}#camAlt{padding:0 12px 14px}
+#teacher{height:calc(100dvh - 16px);width:calc(100vw - 16px)}#teacher[open]{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}#teacher .head{position:sticky;top:0;background:#fff;z-index:2}#teacher .head .plain{font-size:14px;padding:0 10px}
+.tt{display:grid;grid-template-columns:1fr 1fr;padding:0 14px 14px}.tt button{padding:4px 8px;font-size:15px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}.t3{padding:0 14px 4px}.jt{font-size:15px}
+.tfoot{flex-wrap:wrap;padding:12px 14px 16px;border-top:2px solid var(--soft)}.tfoot button{flex:1 1 40%;padding:0 10px;font-size:15px;line-height:1.35}.tfoot .go{flex:1 1 100%;order:-1;font-size:17px}
+.tray{height:184px;flex-direction:column;gap:8px;padding:8px 10px max(8px,env(safe-area-inset-bottom))}.tray .list{width:100%;min-height:0}.item{width:88px;height:96px}.item canvas{width:64px;height:60px}.tray .btns{flex-direction:row;width:100%;gap:8px}.tray .big{flex:1;min-width:0;min-height:60px;padding:0 6px;font-size:16px}
+body.rvroom #rvb{bottom:196px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr)}.tabs button{white-space:nowrap}
+#bar{width:max-content}.rows .go{min-height:60px}
+body:has(#appl.on) .chip,body:has(#fan.on) .chip,body:has(#meBox.on) .chip{opacity:0;visibility:hidden}
+#tmGift:not([hidden]){display:flex;flex-direction:column}#tmGift .gf{order:-1}
+}
 </style>
 </head>
 <body>
@@ -467,7 +494,7 @@ function shop(c){const p=PLACE.shop;c.save();c.translate(p.x,p.y);el(c,0,2,112,1
 function board(c){const p=PLACE.board;c.save();c.translate(p.x,p.y);el(c,0,3,250,16,'rgba(20,60,50,.18)',null);for(const s of[-1,1])rr(c,s*205-9,-60,18,64,4,'#96623a');rr(c,-232,-212,464,166,12,'#b97b45');rr(c,-218,-198,436,138,6,'#3b7a57');pl(c,[-250,-208,0,-250,250,-208],'#8c5a34');
  POSTS.forEach(([g,t,q],i)=>{const x=-143+i*143;c.save();c.translate(x,-129);c.rotate([-.03,.02,-.015][i]);rr(c,-64,-60,128,120,4,q,INK,1.8);el(c,0,-58,5,5,'#ef5b4a',INK,1.6);txt(c,g,0,-38,17);t.split('|').forEach((u,j)=>txt(c,u,0,-10+j*22,14.5));c.restore()});c.restore()}
 function myhome(c){const p=PLACE.home;hut(c,p.x,p.y,'#ef5b4a',140,78);c.save();c.translate(p.x,p.y);rr(c,-76,-124,152,36,10,'#fff');txt(c,'わたしの いえ',0,-105,21);c.restore()}
-function tag(c,q,x,y,t,f,n){c.save();c.translate(x,y);const z=1/q.z;c.scale(z,z);c.font='700 17px "Hiragino Maru Gothic ProN","BIZ UDPGothic",sans-serif';const w=c.measureText(t).width+22,m=n?46:0;rr(c,-(w+m)/2,-15,w+m,30,11,f);txt(c,t,-m/2,1,17,'#fff');if(n){rr(c,w/2-m/2-4,-11,46,22,9,'#fff',null);txt(c,n+'人',w/2-m/2+19,1,15)}c.restore()}
+function tag(c,q,x,y,t,f,n){const nr=vw<=560&&small();if(nr)n=0;c.save();c.translate(x,y);const z=(nr?.8:1)/q.z;c.scale(z,z);c.font='700 17px "Hiragino Maru Gothic ProN","BIZ UDPGothic",sans-serif';const w=c.measureText(t).width+22,m=n?46:0;rr(c,-(w+m)/2,-15,w+m,30,11,f);txt(c,t,-m/2,1,17,'#fff');if(n){rr(c,w/2-m/2-4,-11,46,22,9,'#fff',null);txt(c,n+'人',w/2-m/2+19,1,15)}c.restore()}
 function hopeB(c){const p=PLACE.hope;c.save();c.translate(p.x,p.y);el(c,0,0,104,20,'rgba(20,60,50,.18)',null);c.beginPath();c.moveTo(-98,0);c.quadraticCurveTo(-70,-62,0,-62);c.quadraticCurveTo(70,-62,98,0);c.closePath();pt(c,'#a9dd7f');el(c,0,-50,44,13,'#d9a860');c.beginPath();c.moveTo(0,-150);c.bezierCurveTo(44,-146,50,-52,0,-52);c.bezierCurveTo(-50,-52,-44,-146,0,-150);c.closePath();pt(c,'#fff6da');for(const[x,y,q]of[[-14,-112,'#ff9db0'],[14,-92,'#7fc9dc'],[-10,-76,'#ffc933'],[10,-126,'#8ed16f']])el(c,x,y,8,8,q,null);c.restore()}
 function stareB(c){const p=PLACE.stare;c.save();c.translate(p.x,p.y);el(c,0,2,104,14,'rgba(20,60,50,.18)',null);rr(c,-86,-112,172,112,14,'#3a4c86');rr(c,-66,-98,132,54,9,'#9be7ff');star(c,-34,-71,15,'#ffc933');star(c,6,-73,20,'#ffc933');star(c,44,-71,15,'#ffc933');pl(c,[-96,-110,0,-160,96,-110],'#ffc933');c.restore()}
 function kyuB(c){const p=PLACE.kyu;c.save();c.translate(p.x,p.y);el(c,0,2,100,14,'rgba(20,60,50,.18)',null);rr(c,-84,-92,168,92,8,'#fff4dc');pl(c,[-100,-88,-74,-132,74,-132,100,-88],'#e2703a');rr(c,-36,-82,72,36,10,'#c6d1dc');rr(c,-42,-88,84,10,5,'#e6edf3');for(const x of[-16,0,16])ln(c,[x,-98,x+5,-106,x,-114],'#fff',4);rr(c,-18,-44,36,44,5,'#a8482a');c.restore()}
@@ -646,8 +673,8 @@ function burst(x,y,n,s){if(calm)return;for(let i=0;i<n;i++){const a=-Math.PI/2+(
 
 /* ---------- へや ---------- */
 const hm={x:500,y:470,path:[],walk:0,face:0};let drag=null;
-const TRAY=132,WALLH=230;
-function roomT(){const s=Math.min(vw/1000,(vh-TRAY)/560);return{s,ox:(vw-1000*s)/2,oy:vh-TRAY-560*s}}
+let TRAY=132;const WALLH=230;
+function roomT(){TRAY=vw<=560?184:132;const s=Math.min(vw/1000,(vh-TRAY)/560);return{s,ox:(vw-1000*s)/2,oy:vh-TRAY-560*s}}
 function room(dt){
  step(hm,dt,260);const c=cx,t=roomT(),w=WALLS.find(a=>a[0]===S.wall),fl=FLOORS.find(a=>a[0]===S.floor);for(const k in shake)if((shake[k]-=dt)<=0)delete shake[k];if(hm.jump>0)hm.jump-=dt;if(glow&&(glow.t-=dt)<=0)glow=null;if(hm.sayT>0&&(hm.sayT-=dt)<=0)hm.say='';
  c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=w[3];c.fillRect(0,0,vw,vh);
