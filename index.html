@@ -538,7 +538,7 @@ const LANDS={
 };
 /* 今の レベルで 出ている 物 */
 const itOf=k=>LANDS[k].it.filter(o=>!o[4]||o[4]<=S.lv);
-const lands=()=>Object.keys(LANDS).filter(k=>LANDS[k].lv<=S.lv),inL=(x,y,m)=>lands().some(k=>{const l=LANDS[k],b=l.b;return((x-l.x)/(l.rx-m))**2+((y-l.y)/(l.ry-m))**2<1||x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]});
+const BE=140,lands=()=>Object.keys(LANDS).filter(k=>LANDS[k].lv<=S.lv),inL=(x,y,m)=>lands().some(k=>{const l=LANDS[k],b=l.b;return((x-l.x)/(l.rx-m))**2+((y-l.y)/(l.ry-m))**2<1||(b[2]-b[0]>b[3]-b[1]?x>b[0]-BE&&x<b[2]+BE&&y>b[1]-(x<=b[0]+30||x>=b[2]-30?12:0)&&y<b[3]:x>b[0]&&x<b[2]&&y>b[1]-BE&&y<b[3]+BE)});
 /* 今の 島の はし [左,上,右,下] */
 const EDGE=()=>[S.lv>=7||S.pzOn?-740:-260,-690,S.lv>=3?3540:2800,S.lv>=11?3080:1900],mapC=()=>{const e=EDGE();return[(e[0]+e[2])/2,(e[1]+e[3])/2-20]};
 /* 町の かざり [レベル, 絵, x, y, はば] */
@@ -554,7 +554,7 @@ const kenN=id=>(PERKS.find(p=>p.id===id)||{n:{tanosimi:'おたのしみかい �
 const WHY=[['お手伝い',3,'おてつだい'],['みんなのための行動',3,'みんなの ため']];
 
 /* ---------- きろく ---------- */
-const REAL=NET&&NET.c?1:0,TCH=REAL&&NET.c==='SENSEI'?1:0,NK=REAL&&NET.n||32,KEY=REAL?'class-shima-'+NET.c:'class-shima-test-v38',ME=REAL?Math.max(0,(NET.no||1)-1):6;
+const REAL=NET&&NET.c?1:0,TCH=REAL&&NET.c==='SENSEI'?1:0,NK=REAL&&NET.n||32,KEY=REAL?'class-shima-'+NET.c:'class-shima-test-v39',ME=REAL?Math.max(0,(NET.no||1)-1):6;
 let rBuy,rBack,rPerk;
 const fresh=()=>({got:[],back:'',stars:62,wkApp:4,fund:330,lv:1,st:{'けいじばん':3,'計算の塔':9,'漢字の塔':14,'漢字の扉':2,'九九タウン':4,'わり算シーワールド':1,'ホープクエスト':8,'スタトレ':9,'きゅうしょく':5},shopNew:0,built:0,balls:[1,2,9,4,3].map(b=>({b})),ballQ:[],ballOf:{},binGoal:50,binPrize:'おたのしみかい',binN:0,binAll:5,fesDay:-1,wall:'sky',floor:'wood',day:1,wish:null,bought:[],given:{},book:[],finds:null,tips:{},rain:0,tkToday:[],fundAdd:0,
  look:{skin:0,hair:'short',hairC:0,body:'tee_red',hat:'none',acc:'none'},
@@ -799,15 +799,17 @@ function free(x,y){
 }
 function clear(a,b){const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(d/8);for(let i=1;i<=n;i++)if(!free(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n))return false;return true}
 function nearest(x,y){if(free(x,y))return[x,y];for(let r=10;r<900;r+=10)for(let a=0;a<24;a++){const p=[x+Math.cos(a*TAU/24)*r,y+Math.sin(a*TAU/24)*r];if(free(p[0],p[1]))return p}return[CX,CY+100]}
+let FG=null,FGk='';function cellOk(i){const k=[S.lv,S.built,S.market,S.pzOn,S.hi.map(o=>o.id),S.pzOn?pzB().map(b=>[b[1],b[2]]):0].join('|');if(k!==FGk){FGk=k;FG=new Int8Array(GW*GH)}return FG}
 function route(from,to){
+ const M=cellOk(),ok=i=>{if(!M[i])M[i]=free((i%GW+.5)*G+G0,(Math.floor(i/GW)+.5)*G+G0)?1:2;return M[i]===1};
  const goal=nearest(to[0],to[1]);if(clear(from,goal))return[goal];
- const ctr=i=>[(i%GW+.5)*G+G0,(Math.floor(i/GW)+.5)*G+G0],cell=p=>{let b=-1,bd=1e9;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const i=(Math.floor((p[1]-G0)/G)+dy)*GW+Math.floor((p[0]-G0)/G)+dx,q=ctr(i);if(!free(q[0],q[1]))continue;const d=(q[0]-p[0])**2+(q[1]-p[1])**2;if(d<bd){bd=d;b=i}}return b};
+ const ctr=i=>[(i%GW+.5)*G+G0,(Math.floor(i/GW)+.5)*G+G0],cell=p=>{let b=-1,bd=1e9,c=-1,cd=1e9;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const i=(Math.floor((p[1]-G0)/G)+dy)*GW+Math.floor((p[0]-G0)/G)+dx,q=ctr(i);if(!free(q[0],q[1]))continue;const d=(q[0]-p[0])**2+(q[1]-p[1])**2;if(d<bd){bd=d;b=i}if(d<cd&&clear(p,q)){cd=d;c=i}}return c<0?b:c};
  const s=cell(from),g=cell(goal);if(s<0||g<0)return[goal];
  const prev=new Int32Array(GW*GH).fill(-1),q=[s];prev[s]=s;
- for(let k=0;k<q.length&&prev[g]<0;k++){const i=q[k];for(const d of[1,-1,GW,-GW,GW+1,GW-1,1-GW,-1-GW]){const j=i+d;if(j<0||j>=GW*GH||prev[j]>=0)continue;const p=ctr(j);if(free(p[0],p[1])){prev[j]=i;q.push(j)}}}
+ for(let k=0;k<q.length&&prev[g]<0;k++){const i=q[k];for(const d of[1,-1,GW,-GW,GW+1,GW-1,1-GW,-1-GW]){const j=i+d;if(j<0||j>=GW*GH||prev[j]>=0)continue;if(!ok(j))continue;const a=Math.abs(d),u=a===1?GW:a===GW?1:d>0?GW:-GW,v=a===1||a===GW?-u:d-u;if((!ok(i+u)||!ok(i+v))&&!clear(ctr(i),ctr(j)))continue;prev[j]=i;q.push(j)}}
  if(prev[g]<0)return[goal];
- const raw=[goal];for(let i=g;i!==s;i=prev[i])raw.push(ctr(i));raw.reverse();
- const out=[];let cur=from,k=0;while(k<raw.length){let m=k;for(let j=raw.length-1;j>k;j--)if(clear(cur,raw[j])){m=j;break}out.push(raw[m]);cur=raw[m];k=m+1}return out;
+ const raw=[goal];for(let i=g;i!==s;i=prev[i])raw.push(ctr(i));raw.push(ctr(s));raw.reverse();
+ const out=[];let cur=from,k=0;while(k<raw.length){let m=k;if(clear(cur,goal))m=raw.length-1;else for(let j=64;j;j>>=1)if(m+j<raw.length&&clear(cur,raw[m+j]))m+=j;out.push(raw[m]);cur=raw[m];k=m+1}return out;
 }
 const me={x:1400,y:1195,idle:3,auto:1,path:[],walk:0,face:0,wave:0,then:null};
 const kids=[];
@@ -890,11 +892,11 @@ const fmI=q=>{if(!FMI[q]){const g=FMI[q]=new Image();g.onload=()=>{g.ok=1;SPR.cl
 Object.assign(FIND,FIND30);
 const FM0=Object.keys(FIND).filter(k=>!/^m\d+_/.test(k)&&!is30(k)),mOrd=m=>(m+8)%12,fmOpen=m=>mOrd(m)<=mOrd(MON()); // 4月から はじまる 1年
 for(const id in FIND)F['f_'+id]={n:FIND[id][0]+'の おきもの',p:0,w:58,h:66,d(c){rr(c,-24,-14,48,14,5,'#d59a5c');c.save();c.translate(0,-36);c.scale(1.25,1.25);FIND[id][1](c);c.restore()}};
-function newFinds(){const M=MON(),no=k=>!S.book.includes(k),A=(FMK[M]||[]).filter(no),B=[...FM0,...Object.keys(FMK).filter(m=>+m!==M&&fmOpen(+m)).flatMap(m=>FMK[m])].filter(no),area=[[1310,1165],[960,760],[1800,1090],[1470,700],[840,1130],[1180,1250]],out=[],q=ME*5+S.day;
+function newFinds(lv=S.lv){const M=MON(),no=k=>!S.book.includes(k),A=(FMK[M]||[]).filter(no),B=[...FM0,...Object.keys(FMK).filter(m=>+m!==M&&fmOpen(+m)).flatMap(m=>FMK[m])].filter(no),area=[[1310,1165],[960,760],[1800,1090],[1470,700],[840,1130],[1180,1250]],out=[],q=ME*5+S.day;
  // 子どもごとに 出る じゅんが ちがう。こんげつのが おわったら のこりから
  if(A.length)out.push(A.splice(q%A.length,1)[0]);while(out.length<FN&&B.length)out.push(B.splice(q%B.length,1)[0]);
  if((S.day*3+ME*2)%5===0){const Z=MZL.filter(no);if(Z.length)out.push(Z[q*7%Z.length])}
- if(out.length<3&&(S.day+ME)%3===0){const Z=IZL.filter(k=>IZ[k][3]<=S.lv&&no(k));if(Z.length)out.push(Z[q%Z.length])}
+ if(out.length<3&&(S.day+ME)%3===0){const Z=IZL.filter(k=>IZ[k][3]<=lv&&no(k));if(Z.length)out.push(Z[q%Z.length])}
  S.finds=out.map((id,i)=>{const b=IZ[id]?IZ[id].slice(1):area[(i+(S.day-1)*3)%6];return{id,x:b[0],y:b[1]}})}
 if(!REAL)for(const k of HAJ)if(!S.own.includes(k))S.own.push(k);
 if(!S.finds)newFinds();
@@ -1213,7 +1215,7 @@ function play(i){const b=BUILD[i],too=(t,j)=>{const k=bud();if(k){k.jump=j||0;se
  if(i===1)walkTo(b.x,b.y+24,()=>{pop(b.x,b.y-40,8,'fly');pop(b.x-60,b.y-30,8,'petal');pop(b.x+60,b.y-30,8,'petal');say(me,'いい におい！',1.8);too('きれいだね')});
  if(i===2)walkTo(b.x,b.y+34,()=>{me.up=5;look={x:b.x,y:b.y-140,t:5};say(me,'いい ながめ！',4);too('おーい！',1.05)});
  if(i===3)walkTo(b.x,b.y+30,()=>{me.ride=12;const k=bud();if(k){k.ride=12;k.path=[]}look={x:b.x,y:b.y-90,t:12}})}
-function found(f){const i=S.finds.indexOf(f);if(i<0)return;flyFind(f.id,scr(cam,f.x,f.y-14));S.finds.splice(i,1);S.book.push(f.id);S.store.push('f_'+f.id);if(!S.finds.length)S.rain=1;save();hud();me.jump=1.05;sfx('buy');if(/^mz_/.test(f.id))playS('medal');pop(f.x,f.y-20,14,'star');say(me,FIND[f.id][0]+'だ！',2.4);if(S.finds.length){toast(FIND[f.id][0]+'は いえに かざれるよ。あと '+S.finds.length+'つ');return}
+function found(f){const i=S.finds.indexOf(f);if(i<0)return;flyFind(f.id,scr(cam,f.x,f.y-14));S.finds.splice(i,1);if(!S.book.includes(f.id)){S.book.push(f.id);S.store.push('f_'+f.id)}if(!S.finds.length)S.rain=1;save();hud();me.jump=1.05;sfx('buy');if(/^mz_/.test(f.id))playS('medal');pop(f.x,f.y-20,14,'star');say(me,FIND[f.id][0]+'だ！',2.4);if(S.finds.length){toast(FIND[f.id][0]+'は いえに かざれるよ。あと '+S.finds.length+'つ');return}
  sfx('fan');banner('にじが でた！','きょうの みつけもの ぜんぶ みつけたよ');burst(vw/2,vh/2,60);kids.forEach(k=>{if(!k.path.length){k.jump=2.1;if(Math.hypot(k.x-me.x,k.y-me.y)<330)say(k,['やったね！','にじだ！','すごい！'][Math.floor(Math.random()*3)],2.6)}});setTimeout(()=>burst(vw/2,vh/2,60),900)}
 function bookNote(pg){const M=MON(),P=[[0,'いつもの',FM0],...Object.keys(FMK).map(Number).sort((a,b)=>mOrd(a)-mOrd(b)).map(m=>[m,m+'がつ',FMK[m]])],bar=mk('div',''),g=mk('div',''),t=mk('p','');bar.className='bkT';g.className='book';
  let lp=null;fmSh=()=>{if($('note').open&&g.isConnected&&lp)show(lp)};const show=p=>{lp=p;const L=p[2],op=!p[0]||fmOpen(p[0]),n=L.filter(k=>S.book.includes(k)).length;[...bar.children].forEach((b,i)=>b.setAttribute('aria-pressed',P[i]===p));
@@ -1782,7 +1784,7 @@ function kidCam(){scan(S.market?'お店の 人の カードを うつしてね':
  if(!S.market)return()=>visit(i);
  const j=STALL.findIndex(p=>p.m.includes(i));if(j<0)return(i+1)+'ばんさんは いま お店の 人じゃ ないよ';if(STALL[j].m.includes(ME))return'じぶんの お店の ものは かえないよ';return()=>payNote(j)})}
 function visit(i){const k=kids[i<ME?i:i-1],p=nearest(me.x+72,me.y+6);me.ride=me.up=0;me.at='';me.path=[];me.then=null;k.at='';k.home=k.ride=k.follow=0;k.path=[];k.x=p[0];k.y=p[1];k.jump=.52;fly(me.x,me.y-50,nearZ(),.7,()=>{meet(k);say(k,'あそびに きたよ！',2.6);pop(k.x,k.y-60,6,'star')})}
-let mkOpen=()=>{},mkNick=null;function payNote(j){const p=STALL[j],L=[3,5,10].filter(n=>mkBal()>=n);note(p.n+'に はらう',[mk('p',p.i),mk('p',L.length?'お店の 人に きいた ねだんを おしてね。いま '+mkBal()+mkU()+' もっているよ。':mkU()+'が たりないよ。いま '+mkBal()+'。')],[['やめる'],...L.map(n=>[n+'サン',()=>pay(j,n),1])])}
+let mkOpen=()=>{},mkNick=null;function payNote(j){const p=STALL[j],q=S.mkpj?1:0,L=[3,5,10].filter(n=>mkBal()>=n);note(p.n+'に はらう',[mk('p',p.i),mk('p',L.length?'お店の 人に きいた ねだんを おしてね。いま '+mkBal()+mkU()+' もっているよ。':mkU()+'が たりないよ。いま '+mkBal()+'。')],[['やめる'],...L.map(n=>[n+'サン',()=>pay(j,n,q),1])])}
 async function pay(j,n){if(!S.market||mkBal()<n)return;addBal(ME,-n);S.till[j]+=n;const l={t:(ME+1)+'番 → '+STALL[j].n+'　'+n,undo(){addBal(ME,n);S.till[j]-=n}};mLog.unshift(l);mLog=mLog.slice(0,8);save();const t=new Date();if(pjOn()){hud();sfx('coin')}else await flow([[STALL[j].n,-n]]);
  const d=mk('div','');d.className='paid';d.append(mk('b',n+mkU()),mk('span',STALL[j].n+'　'+t.getHours()+'じ '+t.getMinutes()+'ふん'));note('はらったよ！',[d,mk('p','この がめんを お店の 人に 見せてね。')],[['みせたよ',null,1]])}
 /* 先生：カードを 読む・受け取りQRを 出す */
@@ -1797,7 +1799,7 @@ setInterval(()=>{if($('teacher').open&&tm==='gift')gTick()},1000);$('gfNew').onc
 /* ---------- ほんものの 記録（カードで 開いたときだけ） ---------- */
 if(REAL){
  const DV=Math.random().toString(36).slice(2,10);const uid=p=>p+[...crypto.getRandomValues(new Uint8Array(12))].map(v=>v.toString(36).padStart(2,'0')).join('').slice(0,20),lag=ms=>new Promise(r=>setTimeout(r,ms)),NETNG=/つながりません|時間が/;
- let busy=false,seq=0,endT=0,pushT=0,first=true,T=null,tok='';try{tok=sessionStorage.getItem('class-shima-sensei')||''}catch(e){}
+ let busy=false,seq=0,endT=0,pushT=0,first=true,T=null,tok='';try{if(TCH)tok=sessionStorage.getItem('class-shima-sensei')||'';else sessionStorage.removeItem('class-shima-sensei')}catch(e){}
  const setNet=o=>{Object.assign(NET,o);for(const B of[sessionStorage,localStorage])try{const K='class-shima-net',n=JSON.parse(B.getItem(K));if(n&&(n.c||'')===NET.c)B.setItem(K,JSON.stringify(Object.assign(n,o)))}catch(e){}};
  /* 送り直しても 2回ぶんに ならない（同じ req） */
  const ask=async(fn,a)=>{try{return await srv(fn,a)}catch(e){if(!NETNG.test(e))throw e;await lag(900);return srv(fn,a)}};
@@ -1820,7 +1822,8 @@ if(REAL){
   if(NET.no!==s.no||NET.n!==Math.max(...s.nos)){setNet({no:s.no,n:Math.max(...s.nos)});location.reload();return new Promise(()=>{})}
   const fur=s.own.filter(k=>k.startsWith('fur:')).map(k=>k.slice(4)),id=k=>k.slice(k.indexOf(':')+1);
   if(first&&!(S.pushed&&mine()!==S.pushed)&&s.mine){const m=s.mine;S.look=m.look;S.wall=m.wall;S.floor=m.floor;S.room=m.room;S.book=m.book;S.petSeen=m.seen||[];const w=m.wish&&goods(...m.wish);S.wish=w?[m.wish[0],w[0],w[1],w[2]]:null;if(m.finds&&m.finds[0]===s.day&&S.day!==s.day){S.day=s.day;S.rain=m.finds[1].length?0:1;S.finds=m.finds[1].map((k,i)=>({id:k,x:(IZ[k]?IZ[k].slice(1):AREA[i])[0],y:(IZ[k]?IZ[k].slice(1):AREA[i])[1]}))}S.pushed=mine()}
-  if(S.day!==s.day){S.day=s.day;S.rain=0;S.given={};newFinds()}
+  if(S.day!==s.day){S.day=s.day;S.rain=0;S.given={};S.month=s.month;newFinds(S.lvOn?S.lv:s.lv)}
+  /* 11 ほかの端末で もう 見つけた物は 出さない */if(S.finds&&S.finds.some(f=>S.book.includes(f.id))){S.finds=S.finds.filter(f=>!S.book.includes(f.id));if(!S.finds.length)S.rain=1}
   pzSet(s);if(Array.isArray(s.osh)){S.osh=s.osh;oshN()}shopSet(s.shops);const h0=S.hi;S.hi=(s.hi||[]).map(o=>{const p=h0.find(a=>a.id===o.id);return{...o,born:p&&p.born||0}});S.hiDid=s.hiDid||'';S.month=s.month;if(S.cur==null)S.hiSeen=S.hi.filter(o=>o.now>=o.goal).map(o=>o.id);if(S.hi.length!==h0.length)hiFix();
   S.pets=s.pets||[];S.fxDid=s.fxDid;if(S.fxDay!==s.day){S.fxDay=s.day;S.fxSeen=-1}for(const f of(s.fx||[]).filter(f=>f.i>S.fxSeen).slice(-3))FQ.push(f);for(const f of s.fx||[])S.fxSeen=Math.max(S.fxSeen,f.i);
   S.hope=s.hope||[];if(!myPet(S.look.pet))S.look.pet='none';
@@ -1837,8 +1840,9 @@ if(REAL){
  function mk2(on){on=on?1:0;if(S.market===on)return;S.market=on;STALL.forEach(p=>p.info=0);settle();dirty=true;if($('teacher').open)return;wasMk=on;if(mode!=='island'||time<4||document.querySelector('dialog[open]')||app)return;if(on){mkT=-.9;flyZone('plaza');sfx('fan');banner('いちばが はじまるよ！','お店の 人に「ください」と いってね')}else banner('いちばは おしまい')}
  const fail=e=>{toast(String(e));sfx('shut')};
  /* つながらずに おわった 操作を 同じ 中身で 押し直したら、同じ しるしで 送る（とどいていても 1回ぶん） */
- let lost={};const reqOf=(p,op,a)=>{const k=op+JSON.stringify(a);const o=lost[k];return o&&Date.now()-o.t<18e4?o.r:uid(p)},keep=(e,r,op,a)=>{const k=op+JSON.stringify(a);if(NETNG.test(e))lost[k]={r,t:Date.now()};else delete lost[k]};
- async function act(op,a,ok){if(busy)return toast('おくっているよ…');busy=true;seq++;const t=setTimeout(()=>toast('おくっているよ…'),500);const r=reqOf('k',op,a);try{const s=await kid(op,{req:r,...a});delete lost[op+JSON.stringify(a)];if(op==='buy'||op==='back')for(const k in lost)if(/^(buy|back|perk)/.test(k)&&k.includes(JSON.stringify(a.id)))delete lost[k];if(op==='vote')for(const k in lost)if(!k.indexOf('vote'))delete lost[k];clearTimeout(t);await put(s);busy=false;ok&&await ok(s)}catch(e){clearTimeout(t);keep(e,r,op,a);busy=false;fail(e)}}
+ let lost={};const PK=KEY+'-pay',pks=()=>{try{const o={};for(const k in lost)if(!k.indexOf('pay{'))o[k]=lost[k];localStorage.setItem(PK,JSON.stringify(o))}catch(e){}};try{if(!TCH)lost=JSON.parse(localStorage.getItem(PK))||{}}catch(e){}
+ const reqOf=(p,op,a)=>{const k=op+JSON.stringify(a),o=lost[k],r=o&&Date.now()-o.t<18e4?o.r:uid(p);if(op==='pay'){lost[k]={r,t:Date.now()};pks()}return r},keep=(e,r,op,a)=>{const k=op+JSON.stringify(a);if(NETNG.test(e))lost[k]={r,t:Date.now()};else delete lost[k];if(op==='pay')pks()};
+ async function act(op,a,ok){if(busy)return toast('おくっているよ…');busy=true;seq++;const t=setTimeout(()=>toast('おくっているよ…'),500);const r=reqOf('k',op,a);try{const s=await kid(op,{req:r,...a});delete lost[op+JSON.stringify(a)];if(op==='pay')pks();if(op==='buy'||op==='back')for(const k in lost)if(/^(buy|back|perk)/.test(k)&&k.includes(JSON.stringify(a.id)))delete lost[k];if(op==='vote')for(const k in lost)if(!k.indexOf('vote'))delete lost[k];clearTimeout(t);await put(s);busy=false;ok&&await ok(s)}catch(e){clearTimeout(t);keep(e,r,op,a);busy=false;fail(e)}}
  pzSync=()=>sync();async function sync(){if(busy||document.hidden||app)return;/* 読み直しの あいだに 操作したら、その 古い返事は すてる（新しい ようすを 上書きしない） */
   const q=++seq;try{if(TCH){if(!tok)return;const s=await srv('sensei',{op:'state',t:tok});if(q===seq)setT(s)}else{const s=await srv('kid',{c:NET.c,op:'me',since:S.cur==null?-1:S.cur});if(q===seq){await put(s);return true}}}catch(e){if(TCH&&e==='LOGIN')drop()}}
 
@@ -1851,7 +1855,7 @@ if(REAL){
  mkNick=(n,ok)=>act('nick',{n},ok);
  rPerk=id=>act('perk',{id},()=>ticketNote());
  rSpin=async m=>{let w='';await act('spin',m?{v:4,m}:{v:4},s=>{w=s.won});return w};
- pay=(j,n)=>act('pay',{shop:j+1,n,pj:S.mkpj?1:0},async()=>{const t=new Date();if(!pjOn()){S.stars+=n;hud();S.stars-=n;await flow([[STALL[j].n,-n]])}else{hud();sfx('coin')}const d=mk('div','');d.className='paid';d.append(mk('b',n+mkU()),mk('span',STALL[j].n+'　'+t.getHours()+'じ '+String(t.getMinutes()).padStart(2,'0')+'ふん'));note('はらったよ！',[d,mk('p','この がめんを お店の 人に 見せてね。')],[['みせたよ',null,1]])});
+ pay=(j,n,q)=>act('pay',{shop:j+1,n,pj:q==null?S.mkpj?1:0:q},async()=>{const t=new Date();if(!pjOn()){S.stars+=n;hud();S.stars-=n;await flow([[STALL[j].n,-n]])}else{hud();sfx('coin')}const d=mk('div','');d.className='paid';d.append(mk('b',n+mkU()),mk('span',STALL[j].n+'　'+t.getHours()+'じ '+String(t.getMinutes()).padStart(2,'0')+'ふん'));note('はらったよ！',[d,mk('p','この がめんを お店の 人に 見せてね。')],[['みせたよ',null,1]])});
  kidCam=()=>scan(S.market?'お店の 人の カードの おもてを うつしてね':'QRを うつしてね',d=>{
   if(/^SHIMA-G\d-/.test(d))return()=>act('gift',{code:d},()=>{if(S.market&&small())flyZone('plaza')});
   if(/^SHIMA-[0-9A-Z]{6}$/.test(d))return d===NET.c?'それは きみの カードの うらだよ':'うらの QRだよ。おもてを うつしてね';if(!/^SHIMA-M[0-9A-Z]{6}$/.test(d))return'しまの QRじゃ ないみたい';
@@ -1873,7 +1877,7 @@ if(REAL){
   i.onkeydown=e=>{if(e.key==='Enter')go()};note('先生の合言葉',[msg,i],[['やめる']]);const b=mk('button','ひらく');b.className='go';b.onclick=go;$('ntFoot').append(b);i.focus()}
  $('teachBtn').onclick=async()=>{if(mv)return;if(!tok)return login();if(!T)try{setT(await srv('sensei',{op:'state',t:tok}))}catch(e){drop();return login()}openT();sync2()};
  if(TCH)setInterval(()=>{if($('teacher').open&&tm==='f'&&tok&&!busy&&!document.hidden&&T&&T.f&&T.f.poll&&!T.f.poll.closed&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName))sync2()},10000);
- async function sync2(){const q=++seq;try{const s=await srv('sensei',{op:'state',t:tok});if(q===seq)setT(s)}catch(e){}}
+ let s2=0;async function sync2(){if(s2)return;s2=1;const q=++seq;try{const s=await srv('sensei',{op:'state',t:tok});if(q===seq)setT(s)}catch(e){}finally{s2=0}}
  /* 子どもの カードで 開いた端末では、閉じたら 先生を おわる */
  $('teacher').addEventListener('close',()=>{if(!TCH){drop();sync()}});
  const nums=(box,sel,off,f)=>box.replaceChildren(...T.nos.map(n=>{const b=mk('button',n);b.append(nnE(n));b.disabled=off;b.setAttribute('aria-pressed',n-1===sel);b.setAttribute('aria-label',n+'番のカード');b.onclick=()=>f(n-1);return b})),B=i=>T.bal[i+1]||0,BM=i=>T.mkpj?T.bal['P'+(i+1)]||0:B(i);
@@ -1901,7 +1905,7 @@ if(REAL){
   $('mkOpen').onclick=()=>{if(on&&sure!=='end'){sure='end';paintM();clearTimeout(endT);endT=setTimeout(()=>{if(sure==='end'){sure='';if(tm==='market')paintM()}},5000);return}sure='';mWho=-1;ta('market',{on:on?0:1},on?'売り上げを分けました':'いちばを開きました')};
   $('mkShops').replaceChildren(...STALL.map((p,j)=>{const b=mk('button',p.n+'（'+p.m.map(i=>i+1).filter(n=>T.nos.includes(n)).join('・')+'番）');b.append(mk('span',String(T.till[j])));b.disabled=!on;b.setAttribute('aria-pressed',on&&j===mShop);b.onclick=()=>{mShop=j;paintM()};return b}));
   nums($('mkNums'),mWho,!on,i=>{mWho=i;sure='';paintM();toCol('mkWho')});const own=mWho>=0&&STALL[mShop].m.includes(mWho);$('mkWho').textContent=!on?'いちばを開くと使えます。':mWho<0?STALL[mShop].n+'で買う子のカードを読んでください。':own?'自分のお店の物は買えません。':(mWho+1)+'番'+nnP(mWho+1)+'の残高 '+BM(mWho)+(T.mkpj?'（プロジェクトサン）':'')+'　→ '+STALL[mShop].n;
-  $('mkPay').replaceChildren(...[3,5,10].map(n=>{const no=mWho>=0&&BM(mWho)<n,b=mk('button',no?'サンが足りません':'払う');b.append(mk('span',n+'サン'));b.disabled=!on||mWho<0||own||no;b.onclick=async()=>{if(await ta('sell',{shop:mShop+1,no:mWho+1,n},'払いました')){mWho=-1;paintM()}};return b}));logs($('mkLog'),T.mlog)};
+  $('mkPay').replaceChildren(...[3,5,10].map(n=>{const pj=T.mkpj?1:0,no=mWho>=0&&BM(mWho)<n,b=mk('button',no?'サンが足りません':'払う');b.append(mk('span',n+'サン'));b.disabled=!on||mWho<0||own||no;b.onclick=async()=>{if(await ta('sell',{shop:mShop+1,no:mWho+1,n,pj},'払いました')){mWho=-1;paintM()}};return b}));logs($('mkLog'),T.mlog)};
  paintJ=function(){$('jbBox').hidden=!T.jobs;if(!T.jobs){$('jbTitle').textContent='今週の分担';const p=mk('td','準備中です。内容が決まったら、ここに出ます。'),t=mk('tr','');t.append(p);$('jbList').replaceChildren(t);$('jbNext').hidden=true;const b=$('jbPay');b.disabled=true;b.textContent='お給料日（準備中）';return}$('jbTitle').textContent='今週の分担';$('jbList').replaceChildren(...JOBS.map(j=>{const t=mk('tr','');t.append(mk('td',j),mk('td',T.nos.filter(n=>jobOf(n-1)===j).join('・')+'番'));return t}));$('jbNext').hidden=true;const b=$('jbPay');b.disabled=!!T.payed;b.textContent=T.payed?'今週のお給料は渡しました':paySure?'もう一度押すと、全員に +'+PAY:'お給料日にする（全員に +'+PAY+'）';b.onclick=()=>{if(!paySure){paySure=1;paintJ();return}paySure=0;ta('payday',{},'全員にお給料を渡しました')}};
  let gN=0;paintG=async function(){const n=++gN;$('gfList').replaceChildren(...GIFT.map(([t,v],i)=>{const b=mk('button',t);b.append(mk('span','+'+v));b.setAttribute('aria-pressed',i===gi);b.onclick=()=>{gi=i;paintG()};return b}));$('gfN').textContent=GIFT[gi][0]+'　+'+GIFT[gi][1]+'サン';gEnd=0;$('gfQ').style.opacity=.12;$('gfT').textContent='QRを作っています…';try{const r=await ask('sensei',{op:'giftNew',t:tok,i:gi});if(n!==gN)return;gEnd=Math.floor(Date.now()/1000)+r.left;qrDraw($('gfQ'),r.code,9);gTick()}catch(e){if(n===gN)$('gfT').textContent=e==='LOGIN'?'一度閉じて、合言葉を入れ直してください':String(e)}};$('gfNew').onclick=()=>paintG();
  const gt0=gTick;gTick=function(){if(gEnd)gt0()};
@@ -2022,7 +2026,7 @@ grow=function(){if(growing||mv||giving||mode!=='island'||app||fl&&fl.cb||documen
 fundNote=function(){const n=LV[S.lv],a=LV[S.lv-1].at,q=n?Math.max(0,Math.min(1,(S.fund-a)/(n.at-a))):1,h=mk('div','');h.className='lvh';const v=mk('canvas','');thumb(v,104,112,c=>ld(c,'me'+S.lv,52,110,98));const d=mk('div',''),b=mk('div','');b.className='bar';const i=mk('i','');i.style.transform='scaleX('+q+')';b.append(i);d.append(mk('strong',n?'つぎの レベルまで あと '+Math.max(0,n.at-S.fund):'さいごの レベルまで 来たよ！'),b,mk('p','だれかが サンを もらうと たまるよ。お買いものを しても へらないよ。'));h.append(v,d);
  const u=mk('ul','');u.className='rows lvr';const row=j=>{const l=mk('li',''),m=mk('canvas',''),t=mk('div','レベル '+(j+1)),dn=j<S.lv,nx=j===S.lv;m.className='lm';thumb(m,46,50,c=>{if(!dn&&!nx)c.globalAlpha=.35;ld(c,'me'+(j+1),23,49,43)});t.append(mk('small',j===0?'クラスの テント':dn||nx?LV[j].n+(goodsAt(j+1).length?'　おみせに '+goodsAt(j+1).length+'こ':''):'？？？　おたのしみに'));l.append(m,t,mk('span',dn?'できた！':nx?'つぎ':''));if(nx)l.className='nx';return l};for(let j=0;j<LV.length;j++)u.append(row(j));setTimeout(()=>{const n=u.children[Math.min(S.lv,LV.length-1)];u.scrollTop=n.offsetTop-u.offsetTop-70},60);
  note('しまの レベル '+S.lv,[h,u],[['とじる']]);const x=u.querySelector('.nx');if(x)u.scrollTop=x.offsetTop-64};
-function lvHud(){const n=LV[S.lv],a=LV[S.lv-1].at;$('fundTxt').textContent=n?'つぎまで あと '+Math.max(0,n.at-S.fund):'さいごの レベル！';$('fundBar').style.transform='scaleX('+(n?Math.max(0,Math.min(1,(S.fund-a)/(n.at-a))):1)+')';if(LIMG.ok&&$('lvC')._n!==S.lv){$('lvC')._n=S.lv;thumb($('lvC'),46,50,c=>ld(c,'me'+S.lv,23,49,43));$('lvBtn').setAttribute('aria-label','しまの レベル '+S.lv)}}
+function lvHud(){const n=LV[S.lv],a=LV[S.lv-1].at;$('fundTxt').textContent=n?'つぎまで あと '+Math.max(0,n.at-S.fund):'さいごの レベル！';$('fundBar').style.transform='scaleX('+(n?Math.max(0,Math.min(1,(S.fund-a)/(n.at-a))):1)+')';if((LP['me'+S.lv][4]?LIM2:LIMG).ok&&$('lvC')._n!==S.lv){$('lvC')._n=S.lv;thumb($('lvC'),46,50,c=>ld(c,'me'+S.lv,23,49,43));$('lvBtn').setAttribute('aria-label','しまの レベル '+S.lv)}}
 peek=function(){const n=LV[S.lv],a=LV[S.lv-1].at;if(lastFund!==null&&S.fund>lastFund&&n&&mode==='island'&&!$('teacher').open&&!mv){$('pkT').textContent='レベル'+(S.lv+1)+'まで あと '+Math.max(0,n.at-S.fund);const e=$('pkB'),k=v=>'scaleX('+Math.max(0,Math.min(1,(v-a)/(n.at-a)))+')';e.style.transition='none';e.style.transform=k(lastFund);e.offsetWidth;e.style.transition='';$('peek').classList.add('on');setTimeout(()=>e.style.transform=k(S.fund),350);clearTimeout(peekT);peekT=setTimeout(()=>$('peek').classList.remove('on'),3600)}if(!$('teacher').open)lastFund=S.fund};
 $('lvBtn').onclick=()=>fundNote();
 
@@ -2111,10 +2115,10 @@ teachUI=A=>{const T=()=>A.T(),KN={roulette:'ルーレット券',okawari:'おか�
  paintPs=function(){const N=T().nos,B=n=>T().bal['P'+n]||0,mko=!!T().market,again=(k,b,t,f)=>{b.textContent=psS===k?'もう一度押すと、'+t:t;b.onclick=()=>{if(psS!==k){psS=k;paintPs();return}psS='';f()}};
   $('psN').replaceChildren(...[10,20,30].map(n=>{const b=btn(n+'サン','',()=>{psN=n;psS='';paintPs()});b.setAttribute('aria-pressed',n===psN);return b}));
   const pm=v=>!!T().mkpj===!!v||mko?0:A.ta('mkpj',{on:v},v?'配りました。いちばの支払いも、プロジェクトサンにしました':'0にそろえました。いちばの支払いは、ふだんのサンに戻しました');
-  again('g',$('psGo'),'全員に'+psN+'ずつ配る',()=>A.ta('pjGive',{nos:N,n:psN},'全員に配りました').then(r=>r&&pm(1)).then(paintPs));
+  again('g',$('psGo'),'全員に'+psN+'ずつ配る',()=>A.ta('pjGive',{nos:N,n:psN},'配りました。いちばの支払いは、プロジェクトサンです').then(r=>r&&pm(1)).then(paintPs));
   $('psM').replaceChildren(...[[1,'プロジェクトサン'],[0,'ふだんのサン']].map(([v,t])=>{const b=btn(t,'',()=>A.ta('mkpj',{on:v},v?'いちばはプロジェクトサンで払います':'いちばはふだんのサンで払います').then(paintPs),mko);b.setAttribute('aria-pressed',!!T().mkpj===!!v);return b}));
   $('psI').textContent=mko?'いちばを開いている間は変えられません。':T().mkpj?'売り上げは班の記録だけに残り、子どもの手持ちには入りません。':'今までどおり、手持ちのサンが動きます。';
-  again('e',$('psE'),'残りを全員0にする',()=>A.ta('pjEnd',{},'0にそろえました').then(r=>r&&pm(0)).then(paintPs));$('psE').disabled=mko||!N.some(B);
+  again('e',$('psE'),'残りを全員0にする',()=>A.ta('pjEnd',{},'0にそろえました。いちばの支払いは、ふだんのサンです').then(r=>r&&pm(0)).then(paintPs));$('psE').disabled=mko||!N.some(B);
   $('psB').replaceChildren(...N.map(n=>{const b=btn(n+'','',()=>{if(psS!=='n'+n){psS='n'+n;paintPs();return}psS='';A.ta('pjGive',{nos:[n],n:psN},n+'番に'+psN+'配りました').then(r=>r&&pm(1)).then(paintPs)});b.append(mk('small',psS==='n'+n?'もう一度で+'+psN:B(n)+''));b.setAttribute('aria-pressed',psS==='n'+n);b.setAttribute('aria-label',n+'番　残り'+B(n));return b}));
   $('psS').replaceChildren(...((T().pjs||[]).length?T().pjs.slice(0,12).map(x=>{const li=mk('li',x.d.slice(5).replace('-','/')+'　'+x.s);li.append(mk('b',x.n+''));return li}):[mk('li','いちばを終わると、ここに残ります')]));
   const R=T().log.filter(l=>l.k==='pj');$('psL').replaceChildren(...(R.length?R.map(l=>{const li=mk('li',l.t);li.append(btn('取り消す','',()=>A.ta('undo',{g:l.g},'取り消しました').then(paintPs)));return li}):[mk('li','まだありません')]))};
